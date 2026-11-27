@@ -1,0 +1,56 @@
+meta {
+  name: 01 Register (web)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  x-client-type: web
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "password": "{{demoPassword}}"
+  }
+}
+
+script:pre-request {
+  // A fresh address each run so the demo never hits "already registered"
+  bru.setVar("demoEmail", `demo.${Date.now()}@example.com`);
+}
+
+script:post-response {
+  if (res.status === 201 || res.status === 200) {
+    bru.setVar("accessToken", res.body.data.accessToken);
+  }
+}
+
+tests {
+  test("user created", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.success).to.equal(true);
+    expect(res.body.data).to.have.property("accessToken");
+  });
+  test("refresh token is NOT in the body (web gets a cookie)", function () {
+    expect(res.body.data).to.not.have.property("refreshToken");
+  });
+  test("refresh token is an HttpOnly cookie scoped to /api/v1/auth", function () {
+    const cookie = [].concat(res.headers["set-cookie"] || []).join(";");
+    expect(cookie).to.include("refreshToken=");
+    expect(cookie).to.include("HttpOnly");
+    expect(cookie).to.include("Path=/api/v1/auth");
+  });
+}
+
+docs {
+  Creates an account with email + password (min 8 characters). The password is hashed with bcrypt. A verification email is queued (BullMQ + SES).
+
+  Web clients (`x-client-type: web`) receive the refresh token as an **HttpOnly, SameSite=Lax cookie** that JavaScript cannot read. The access token is returned in the body and saved to `{{accessToken}}`.
+}

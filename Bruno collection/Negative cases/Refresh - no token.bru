@@ -1,0 +1,26 @@
+meta {
+  name: Refresh - no usable token
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: none
+  auth: none
+}
+
+headers {
+  x-client-type: mobile
+}
+
+tests {
+  test("refresh without a valid token is rejected", function () {
+    expect(res.status).to.be.oneOf([400, 401]);
+    expect(res.body.success).to.equal(false);
+  });
+}
+
+docs {
+  No Authorization header. Depending on whether Bruno's cookie jar still holds an old (already revoked or rotated) refresh cookie, the answer is 400 "Token is required!" or 401 "Token is either expired or invalid". Either way no access token is issued.
+}

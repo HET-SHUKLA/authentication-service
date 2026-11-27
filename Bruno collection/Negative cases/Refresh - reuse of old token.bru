@@ -1,0 +1,32 @@
+meta {
+  name: Refresh - reuse of an old token
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: none
+  auth: bearer
+}
+
+headers {
+  x-client-type: mobile
+}
+
+auth:bearer {
+  token: {{usedRefreshToken}}
+}
+
+tests {
+  test("already-rotated refresh token is rejected", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body.success).to.equal(false);
+  });
+}
+
+docs {
+  Run after `Auth (mobile) / 03 Refresh (mobile)`: that request stores the token it replaced in `{{usedRefreshToken}}`. Refresh tokens are single use, so replaying it fails.
+
+  Limitation worth mentioning honestly: the server does not yet treat reuse as theft (it does not revoke the whole token family).
+}

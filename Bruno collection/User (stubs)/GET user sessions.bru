@@ -1,0 +1,15 @@
+meta {
+  name: GET user sessions
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/user/sessions
+  body: none
+  auth: inherit
+}
+
+docs {
+  Stub. Intended to list the user's active sessions (needed by `Logout Specific Session`).
+}

@@ -1,4 +1,28 @@
-vars:pre-request {
-  API: api
-  VERSION: v1
+docs {
+  # Connect - Authentication Service
+
+  Identity microservice: register, login, JWT access tokens, rotating refresh-token sessions, logout.
+
+  ## Run it
+  1. Start the service (`npm run dev` in the parent workspace, or `npm run dev` here with Postgres + Redis up).
+  2. Select the **Local** environment (top right). To go through the web app's proxy instead, select **Via Frontend** (self-signed cert: disable SSL verification in Bruno settings).
+
+  ## Demo order (top to bottom)
+  1. `Health / Health Check` - service is up. `Postgres` and `Redis` prove both stores are reachable.
+  2. **Web flow** - `Auth / 01 Register (web)` creates a user; the refresh token arrives as an **HttpOnly cookie** and the access token is saved to `{{accessToken}}`. `02 Login (web)`, then `03 Me` (Bearer access token returns the profile), then `04 Refresh (web)` (cookie exchanged for a new access token; the cookie is rotated, single use), then `05 Logout (web)` (session revoked, cookie cleared).
+  3. **Mobile flow** - `Auth (mobile)`: the same lifecycle with the refresh token **in the response body**, plus `Logout All Devices`.
+  4. `Negative cases` - wrong password, bad email, short password, missing header, no/tampered token, replayed refresh token.
+
+  Run the web flow to its logout before the mobile flow (the server reads the refresh cookie before the Authorization header). Folder `Auth (other)` and `User (stubs)` need outside input or are placeholders.
+
+  ## Conventions
+  - Base URL: `{{baseUrl}}` = `http://localhost:3000/api/v1`.
+  - Every `/auth/register`, `/login`, `/refresh` request needs header `x-client-type: web | mobile`. Web gets the refresh token as a cookie, mobile in the body.
+  - Success envelope: `{ status, success: true, message, data }`. Error envelope: `{ status, success: false, error }`.
+  - Access token: JWT (HS256), short lived. Refresh token: random value, only its SHA-256 hash is stored, rotated on every refresh.
+  - Requests save `accessToken` / `refreshToken` into runtime variables via post-response scripts; nothing is hard-coded.
+  - Rate limit: 100 requests/min/IP in development, 10 in production (HTTP 429).
+
+  ## Not implemented (do not demo)
+  Password reset, refresh-token reuse detection, `/user/*` (stubs), session listing.
 }

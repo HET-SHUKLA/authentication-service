@@ -1,0 +1,15 @@
+meta {
+  name: 01 Verify Email
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/auth/verify/email/{{verificationToken}}
+  body: none
+  auth: none
+}
+
+docs {
+  Target of the link in the verification email. Paste the token from the email (or the `verification_tokens` table) into `{{verificationToken}}`. Success: `Email address verified`; expired/unknown token: 401. Not part of the live demo unless a token is at hand.
+}

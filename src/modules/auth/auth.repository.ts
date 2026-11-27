@@ -246,9 +246,11 @@ export const getUserFromEmail = async (email: string, provider: AuthProvider): P
 
 export const revokeRefreshToken = async (token: string): Promise<boolean> => {
     const currentDate = new Date();
-    const data = await prisma.session.update({
+    // updateMany: an unknown/already revoked token matches nothing (-> 401) instead of throwing (-> 500)
+    const { count } = await prisma.session.updateMany({
         where: {
-            tokenHash: token
+            tokenHash: token,
+            revokedAt: null
         },
         data: {
             revokedAt: currentDate,
@@ -256,11 +258,7 @@ export const revokeRefreshToken = async (token: string): Promise<boolean> => {
         }
     });
 
-    if (!data) {
-        return false;
-    }
-
-    return true;
+    return count > 0;
 }
 
 export const revokeAllRefreshToken = async (token: string): Promise<boolean> => {
@@ -296,9 +294,10 @@ export const revokeAllRefreshToken = async (token: string): Promise<boolean> => 
 export const revokeSesionWithSessionId = async (sessionId: string): Promise<boolean> => {
     const currentDate = new Date();
 
-    const data = await prisma.session.update({
+    const { count } = await prisma.session.updateMany({
         where: {
-            id: sessionId
+            id: sessionId,
+            revokedAt: null
         },
         data: {
             expiresAt: currentDate,
@@ -306,25 +305,30 @@ export const revokeSesionWithSessionId = async (sessionId: string): Promise<bool
         }
     });
 
-    if (!data) {
-        return false;
-    }
-
-    return true;
+    return count > 0;
 }
 
-// TODO: Fix this any, Create new SessionDTO
-export const updateRefreshToken = async (oldToken: string, newToken: string): Promise<any | undefined> => {
-    return await prisma.session.update({
-        where: {
-            tokenHash: oldToken
-        },
+export const updateRefreshToken = async (oldToken: string, newToken: string): Promise<{ userId: string } | undefined> => {
+    const now = new Date();
+    const session = await prisma.session.findUnique({ where: { tokenHash: oldToken } });
+
+    if (!session || session.revokedAt || session.expiresAt <= now) {
+        return undefined;
+    }
+
+    // Conditional update: a token that was already rotated (or revoked) in the
+    // meantime matches nothing, so a refresh token can be used only once.
+    const { count } = await prisma.session.updateMany({
+        where: { id: session.id, tokenHash: oldToken, revokedAt: null },
         data: {
             tokenHash: newToken,
+            lastActive: now,
             expiresAt: expiresInDays(config.REFRESH_TOKEN_TTL_DAYS)
             // TODO: Update token version
         }
     });
+
+    return count === 1 ? { userId: session.userId } : undefined;
 }
 
 export const createUserWithGoogle = async (data: GoogleAuthUser, sessionParam: SessionInputSchema): Promise<string> => {

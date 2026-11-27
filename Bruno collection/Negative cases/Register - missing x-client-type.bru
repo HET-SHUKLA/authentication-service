@@ -1,0 +1,29 @@
+meta {
+  name: Register - missing x-client-type
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "no.header@example.com",
+    "password": "Passw0rd!demo"
+  }
+}
+
+tests {
+  test("header is mandatory", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.success).to.equal(false);
+  });
+}
+
+docs {
+  The server must know whether to deliver the refresh token as a cookie (web) or in the body (mobile), so the header is required.
+}

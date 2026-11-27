@@ -1,0 +1,46 @@
+meta {
+  name: 01 Register (mobile)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  x-client-type: mobile
+}
+
+body:json {
+  {
+    "email": "{{mobileEmail}}",
+    "password": "{{demoPassword}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("mobileEmail", `mobile.${Date.now()}@example.com`);
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("accessToken", res.body.data.accessToken);
+    bru.setVar("refreshToken", res.body.data.refreshToken);
+  }
+}
+
+tests {
+  test("user created", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("mobile receives the refresh token in the body", function () {
+    expect(res.body.data).to.have.property("refreshToken");
+  });
+}
+
+docs {
+  Same as the web registration, but `x-client-type: mobile` returns the refresh token **in the response body** (mobile apps keep it in secure storage). Both tokens are saved to runtime variables.
+}

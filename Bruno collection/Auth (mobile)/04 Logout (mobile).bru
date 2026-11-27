@@ -1,0 +1,25 @@
+meta {
+  name: 04 Logout (mobile)
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/auth/logout
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{refreshToken}}
+}
+
+tests {
+  test("session revoked", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  Revokes the current session. The refresh token goes in the `Authorization` header. Afterwards the token is dead, so `05 Login again (mobile)` creates a new session.
+}

@@ -1,16 +1,21 @@
 meta {
   name: Postgres
   type: http
-  seq: 3
+  seq: 2
 }
 
 get {
-  url: {{DOMAIN}}/{{API}}/{{VERSION}}/{{PATH}}/prisma
+  url: {{baseUrl}}/health/prisma
   body: none
-  auth: inherit
+  auth: none
 }
 
-settings {
-  encodeUrl: true
-  timeout: 0
+tests {
+  test("postgres reachable through Prisma", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  Runs a Prisma query against PostgreSQL. Development helper: it returns the user rows, so do not expose this route in production.
 }

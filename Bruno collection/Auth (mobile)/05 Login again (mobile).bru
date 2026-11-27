@@ -1,0 +1,40 @@
+meta {
+  name: 05 Login again (mobile)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  x-client-type: mobile
+}
+
+body:json {
+  {
+    "email": "{{mobileEmail}}",
+    "password": "{{demoPassword}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("accessToken", res.body.data.accessToken);
+    bru.setVar("refreshToken", res.body.data.refreshToken);
+  }
+}
+
+tests {
+  test("new session created", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data.refreshToken).to.be.a("string");
+  });
+}
+
+docs {
+  `04 Logout (mobile)` revoked the previous session, so sign in again to get a live refresh token for `06 Logout All Devices`. Each login creates a separate **session** (one per device).
+}

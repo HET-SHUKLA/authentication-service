@@ -1,0 +1,15 @@
+meta {
+  name: GET user me
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/user/me
+  body: none
+  auth: inherit
+}
+
+docs {
+  Stub. Use `Auth / 03 Me` for the working profile endpoint.
+}

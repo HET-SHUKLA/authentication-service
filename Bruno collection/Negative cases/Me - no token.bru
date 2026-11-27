@@ -1,0 +1,18 @@
+meta {
+  name: Me - no token
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: none
+}
+
+tests {
+  test("no Authorization header is rejected", function () {
+    expect(res.status).to.be.oneOf([400, 401]);
+    expect(res.body.success).to.equal(false);
+  });
+}

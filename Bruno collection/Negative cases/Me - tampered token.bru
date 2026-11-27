@@ -1,0 +1,26 @@
+meta {
+  name: Me - tampered token
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJoYWNrZXIifQ.invalidsignature
+}
+
+tests {
+  test("bad signature is rejected", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body.error).to.equal("Token is expired or invalid");
+  });
+}
+
+docs {
+  A JWT signed with another secret (or altered payload) fails HS256 verification.
+}

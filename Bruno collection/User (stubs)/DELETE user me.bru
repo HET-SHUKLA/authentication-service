@@ -1,0 +1,15 @@
+meta {
+  name: DELETE user me
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/user/me
+  body: none
+  auth: inherit
+}
+
+docs {
+  Stub. Intended to delete the account.
+}

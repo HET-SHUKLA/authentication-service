@@ -1,0 +1,25 @@
+meta {
+  name: 02 Google Sign-in
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/google
+  body: json
+  auth: none
+}
+
+headers {
+  x-client-type: web
+}
+
+body:json {
+  {
+    "id": "{{googleIdToken}}"
+  }
+}
+
+docs {
+  Register/login with a Google ID token (verified server-side with `google-auth-library`). Needs a real token from Google Sign-In and real `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in the service config, so it is **not** part of the demo. Note: the controller reads the field `id` while the Swagger schema documents `idToken` (known inconsistency).
+}

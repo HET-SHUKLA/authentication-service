@@ -1,0 +1,15 @@
+meta {
+  name: 03 Logout Specific Session
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/auth/logout/{{sessionId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Revokes one session by its id (`sessions.id`). There is no endpoint that lists sessions yet, so take the id from the database (e.g. Prisma Studio). Not part of the live demo.
+}

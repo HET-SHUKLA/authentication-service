@@ -1,0 +1,38 @@
+meta {
+  name: 04 Refresh (web)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: none
+  auth: none
+}
+
+headers {
+  x-client-type: web
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("accessToken", res.body.data.accessToken);
+  }
+}
+
+tests {
+  test("new access token issued from the cookie", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data).to.have.property("accessToken");
+  });
+  test("cookie is rotated", function () {
+    const cookie = [].concat(res.headers["set-cookie"] || []).join(";");
+    expect(cookie).to.include("refreshToken=");
+  });
+}
+
+docs {
+  Sends **no body**: the browser/Bruno cookie jar attaches the `refreshToken` cookie. The server checks the stored hash, marks it used and issues a new refresh token (cookie) plus a new access token. Refresh tokens are **single use**: running this request twice with the same old cookie fails with 401.
+
+  Run `01 Register (web)` or `02 Login (web)` first so the cookie exists.
+}

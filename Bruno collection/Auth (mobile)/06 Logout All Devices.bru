@@ -1,0 +1,25 @@
+meta {
+  name: 06 Logout All Devices
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/auth/logout/all
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{refreshToken}}
+}
+
+tests {
+  test("all sessions revoked", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  Revokes **every** session of the user that owns the supplied refresh token (log out everywhere). Needs a live token: run `05 Login again (mobile)` first.
+}

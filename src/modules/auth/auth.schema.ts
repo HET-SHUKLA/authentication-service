@@ -113,7 +113,13 @@ const googleResponse = {
 const refreshHeader = {
   type: 'object',
   additionalProperties: false,
+  required: ['x-client-type'],
   properties: {
+    'x-client-type': {
+      type: 'string',
+      enum: ['web', 'mobile'],
+      description: 'Client type. Affects refresh token delivery (cookie for web, body for mobile).'
+    },
     cookie: {
       type: 'string',
       description: 'Web clients only. Must contain refreshToken cookie (refreshToken=<jwt>).'
@@ -187,7 +193,7 @@ const meSuccessData = {
       format: 'email',
       description: 'User Email Address'
     },
-    emailVerified: {
+    isEmailVerified: {
       type: 'boolean',
       description: 'Email verified - True / False'
     },

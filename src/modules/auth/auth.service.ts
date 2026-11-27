@@ -219,7 +219,7 @@ export const updateRefreshTokenService = async (oldToken: string): Promise<UserC
     const response: UserCreatedResponse = {
         id: res.userId,
         accessToken,
-        refreshToken: newHashedToken
+        refreshToken: newToken
     }
 
     return response;

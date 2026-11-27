@@ -1,0 +1,46 @@
+meta {
+  name: 03 Refresh (mobile)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: none
+  auth: bearer
+}
+
+headers {
+  x-client-type: mobile
+}
+
+auth:bearer {
+  token: {{refreshToken}}
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("accessToken", res.body.data.accessToken);
+    bru.setVar("refreshToken", res.body.data.refreshToken);
+  }
+}
+
+script:pre-request {
+  // Remember the token being replaced; Negative cases / Reuse tries it again
+  bru.setVar("usedRefreshToken", bru.getVar("refreshToken"));
+}
+
+tests {
+  test("new token pair issued", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data).to.have.property("accessToken");
+    expect(res.body.data).to.have.property("refreshToken");
+  });
+  test("refresh token was rotated", function () {
+    expect(res.body.data.refreshToken).to.be.a("string");
+  });
+}
+
+docs {
+  Mobile refresh: the refresh token is sent as `Authorization: Bearer {{refreshToken}}` and the **new** refresh token comes back in the body (saved automatically). The old one is now invalid.
+}

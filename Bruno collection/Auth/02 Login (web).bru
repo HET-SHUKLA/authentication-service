@@ -1,0 +1,39 @@
+meta {
+  name: 02 Login (web)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  x-client-type: web
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "password": "{{demoPassword}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("accessToken", res.body.data.accessToken);
+  }
+}
+
+tests {
+  test("login succeeds", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.data).to.have.property("accessToken");
+  });
+}
+
+docs {
+  Verifies the bcrypt password hash, creates a new **session** (device row with user agent + IP) and issues an access token. Run `01 Register (web)` first so `{{demoEmail}}` exists (or set it in the environment).
+}

@@ -1,0 +1,33 @@
+meta {
+  name: Register - invalid email
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  x-client-type: web
+}
+
+body:json {
+  {
+    "email": "not-an-email",
+    "password": "Passw0rd!demo"
+  }
+}
+
+tests {
+  test("validation error, no user created", function () {
+    expect(res.status).to.be.oneOf([400, 422]);
+    expect(res.body.success).to.equal(false);
+  });
+}
+
+docs {
+  Request bodies are validated (Zod / JSON Schema) before any database work.
+}

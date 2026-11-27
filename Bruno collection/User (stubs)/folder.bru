@@ -1,0 +1,16 @@
+meta {
+  name: User (stubs)
+  seq: 6
+}
+
+auth {
+  mode: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+docs {
+  `/user/*` routes exist in the router but their handlers are placeholders (they all reuse one stub handler). Not part of the demo.
+}

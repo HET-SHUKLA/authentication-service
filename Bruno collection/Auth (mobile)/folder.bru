@@ -1,0 +1,14 @@
+meta {
+  name: Auth (mobile)
+  seq: 3
+}
+
+auth {
+  mode: none
+}
+
+docs {
+  Mobile flow: the refresh token is returned **in the response body** and sent back as `Authorization: Bearer <refreshToken>`.
+
+  Important when switching flows in one Bruno session: the server reads the refresh **cookie first** and the Authorization header second. Finish the web flow (it ends with `05 Logout (web)`, which clears the cookie) before running this folder, otherwise a leftover web cookie would be used instead of the Bearer token.
+}

@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "name": "URL Shortener",
+  "name": "Connect - Authentication Service",
   "type": "collection",
   "ignore": [
     "node_modules",

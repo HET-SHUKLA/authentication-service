@@ -1,0 +1,26 @@
+meta {
+  name: 05 Logout (web)
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/auth/logout
+  body: none
+  auth: none
+}
+
+headers {
+  x-client-type: web
+}
+
+tests {
+  test("session revoked", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.success).to.equal(true);
+  });
+}
+
+docs {
+  Revokes the **current session** identified by the refresh-token cookie and clears the cookie (`Path=/api/v1/auth`). See the `Auth (mobile)` folder for the Bearer-token variant. The short-lived access token stays valid until it expires (JWTs are stateless).
+}

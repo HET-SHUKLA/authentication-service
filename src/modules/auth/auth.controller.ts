@@ -378,7 +378,7 @@ export const handleUserLogout = async (
   const isUserLoggedOut = await userLogoutService(allSessions, refreshToken);
 
   if (isUserLoggedOut) {
-    reply.clearCookie("refreshToken");
+    reply.clearCookie("refreshToken", { path: "/api/v1/auth" });
     return ok(reply, "User logged out successfully");
   }
 
@@ -394,7 +394,7 @@ export const handleSessionLogout = async (
   const isUserLoggedOut = await userLogoutSessionService(sessionId);
 
   if (isUserLoggedOut) {
-    reply.clearCookie("refreshToken");
+    reply.clearCookie("refreshToken", { path: "/api/v1/auth" });
     return ok(reply, "User logged out successfully");
   }
 

@@ -1,0 +1,42 @@
+meta {
+  name: 02 Login (mobile)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  x-client-type: mobile
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "password": "{{demoPassword}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("accessToken", res.body.data.accessToken);
+    bru.setVar("refreshToken", res.body.data.refreshToken);
+  }
+}
+
+tests {
+  test("login succeeds", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("refresh token returned in the body", function () {
+    expect(res.body.data.refreshToken).to.be.a("string");
+  });
+}
+
+docs {
+  Mobile login: the refresh token comes back in the body and is stored in `{{refreshToken}}` for `07 Refresh (mobile)` and the logout requests.
+}
